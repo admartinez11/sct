@@ -20,7 +20,11 @@ export function subscribe(fn) { listeners.add(fn); return () => listeners.delete
 export function getLoaded() { return cache.loaded }
 
 export async function initStore() {
-	const { data: configs } = await supabase.from('config').select('*').limit(1)
+	const { data: configs, error: configError } = await supabase.from('config').select('*').limit(1)
+	if (configError) {
+		console.error('Supabase config error:', configError)
+		throw configError
+	}
 
 	if (!configs || configs.length === 0) {
 		const defaults = getDefaultConfig()

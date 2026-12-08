@@ -19,10 +19,30 @@ import Recibo from '@/pages/Recibo'
 const Layout = () => {
 	const [sidebarOpen, setSidebarOpen] = useState(false)
 	const [ready, setReady] = useState(getLoaded())
+	const [error, setError] = useState(null)
 
 	useEffect(() => {
-		if (!ready) initStore().then(() => setReady(true))
+		if (!ready) {
+			initStore()
+				.then(() => setReady(true))
+				.catch((err) => {
+					console.error('Error inicializando:', err)
+					setError(err.message || 'Error de conexión con la base de datos')
+				})
+		}
 	}, [])
+
+	if (error) {
+		return (
+			<div className='flex h-screen items-center justify-center bg-slate-50'>
+				<div className='text-center max-w-md px-4'>
+					<p className='text-lg font-semibold text-red-600 mb-2'>Error de conexión</p>
+					<p className='text-sm text-slate-500 mb-4'>{error}</p>
+					<button onClick={() => window.location.reload()} className='px-4 py-2 bg-navy text-white rounded-lg text-sm cursor-pointer'>Reintentar</button>
+				</div>
+			</div>
+		)
+	}
 
 	if (!ready) {
 		return (

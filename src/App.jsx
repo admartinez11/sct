@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createBrowserRouter, RouterProvider, Outlet, Navigate } from 'react-router-dom'
-import { Menu } from 'lucide-react'
+import { Menu, Loader2 } from 'lucide-react'
+import { initStore, getLoaded } from '@/lib/store'
 import Sidebar from '@/components/Sidebar'
 import Dashboard from '@/pages/Dashboard'
 import Config from '@/pages/Config'
@@ -17,6 +18,23 @@ import Recibo from '@/pages/Recibo'
 
 const Layout = () => {
 	const [sidebarOpen, setSidebarOpen] = useState(false)
+	const [ready, setReady] = useState(getLoaded())
+
+	useEffect(() => {
+		if (!ready) initStore().then(() => setReady(true))
+	}, [])
+
+	if (!ready) {
+		return (
+			<div className='flex h-screen items-center justify-center bg-slate-50'>
+				<div className='text-center'>
+					<Loader2 className='w-10 h-10 text-navy animate-spin mx-auto mb-3' />
+					<p className='text-sm text-slate-500'>Cargando datos...</p>
+				</div>
+			</div>
+		)
+	}
+
 	return (
 		<div className='flex h-screen overflow-hidden bg-slate-50'>
 			<Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />

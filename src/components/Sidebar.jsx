@@ -2,7 +2,7 @@ import { NavLink } from 'react-router-dom'
 import {
 	Home, Settings, DollarSign, TrendingDown, ClipboardCheck,
 	FileText, PieChart, BarChart3, Calendar, Receipt,
-	Building2, Download, Calculator, X,
+	Building2, Download, Calculator, X, LogOut,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { exportToExcel } from '@/lib/exportExcel'
@@ -62,7 +62,7 @@ const SectionLabel = ({ label }) => (
 	</div>
 )
 
-const SidebarContent = ({ onNavigate }) => (
+const SidebarContent = ({ onNavigate, onLogout }) => (
 	<>
 		<div className='mb-6 px-1 shrink-0 flex items-center justify-between'>
 			<div className='flex items-center gap-3'>
@@ -100,7 +100,7 @@ const SidebarContent = ({ onNavigate }) => (
 			</div>
 		</div>
 
-		<div className='mt-4 pt-4 border-t border-white/15 shrink-0'>
+		<div className='mt-4 pt-4 border-t border-white/15 shrink-0 space-y-1'>
 			<button
 				type='button'
 				onClick={exportToExcel}
@@ -109,15 +109,25 @@ const SidebarContent = ({ onNavigate }) => (
 				<Download className='w-5 h-5 shrink-0' />
 				<span>Exportar a Excel</span>
 			</button>
+			{onLogout && (
+				<button
+					type='button'
+					onClick={onLogout}
+					className='flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors w-full text-red-300/70 hover:text-red-300 hover:bg-white/10 cursor-pointer'
+				>
+					<LogOut className='w-5 h-5 shrink-0' />
+					<span>Cerrar sesión</span>
+				</button>
+			)}
 		</div>
 	</>
 )
 
-const Sidebar = ({ open, onClose }) => (
+const Sidebar = ({ open, onClose, onLogout }) => (
 	<>
 		{/* Desktop sidebar */}
 		<aside className='hidden lg:flex w-64 shrink-0 bg-navy flex-col py-6 px-4 shadow-xl relative overflow-hidden no-print'>
-			<SidebarContent />
+			<SidebarContent onLogout={onLogout} />
 		</aside>
 
 		{/* Mobile overlay */}
@@ -125,7 +135,7 @@ const Sidebar = ({ open, onClose }) => (
 			<div className='fixed inset-0 z-50 lg:hidden no-print'>
 				<div className='absolute inset-0 bg-black/50' onClick={onClose} />
 				<aside className='absolute inset-y-0 left-0 w-72 bg-navy flex flex-col py-6 px-4 shadow-xl overflow-hidden animate-in slide-in-from-left duration-200'>
-					<SidebarContent onNavigate={onClose} />
+					<SidebarContent onNavigate={onClose} onLogout={onLogout} />
 				</aside>
 			</div>
 		)}

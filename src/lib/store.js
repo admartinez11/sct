@@ -19,8 +19,21 @@ function notify() { listeners.forEach((fn) => fn()) }
 export function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) }
 export function getLoaded() { return cache.loaded }
 
+export function resetCache() {
+	cache = {
+		config: null, configId: null, userId: null, apartments: [], cuotas: [],
+		ingresos: [], egresos: [], presupuestoPorAnio: {},
+		incomeConcepts: [], expenseCategories: [], loaded: false,
+	}
+	notify()
+}
+
 export async function initStore() {
-	const { data: configs, error: configError } = await supabase.from('config').select('*').limit(1)
+	const { data: { user } } = await supabase.auth.getUser()
+	if (!user) throw new Error('No autenticado')
+	cache.userId = user.id
+
+	const { data: configs, error: configError } = await supabase.from('config').select('*').eq('user_id', user.id).limit(1)
 	if (configError) {
 		console.error('Supabase config error:', configError)
 		throw configError
@@ -29,6 +42,7 @@ export async function initStore() {
 	if (!configs || configs.length === 0) {
 		const defaults = getDefaultConfig()
 		const { data: newConfig } = await supabase.from('config').insert({
+			user_id: user.id,
 			condominium_name: defaults.condominiumName,
 			treasurer: defaults.treasurer,
 			active_year: defaults.activeYear,

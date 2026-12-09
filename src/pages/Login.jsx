@@ -11,6 +11,15 @@ const Login = ({ onAuth }) => {
 	const [loading, setLoading] = useState(false)
 	const [error, setError] = useState('')
 	const [confirmEmail, setConfirmEmail] = useState(false)
+	const [resent, setResent] = useState(false)
+
+	const resendEmail = async () => {
+		setResent(false)
+		try {
+			await supabase.auth.resend({ type: 'signup', email })
+			setResent(true)
+		} catch {}
+	}
 
 	const handleSubmit = async (e) => {
 		e.preventDefault()
@@ -62,11 +71,21 @@ const Login = ({ onAuth }) => {
 							</p>
 							<button
 								type='button'
-								onClick={() => { setConfirmEmail(false); setIsRegister(false) }}
-								className='text-sm text-navy font-semibold hover:underline cursor-pointer'
+								onClick={resendEmail}
+								className='text-sm text-white bg-navy px-4 py-2 rounded-lg font-semibold hover:bg-navy-light transition-colors cursor-pointer'
 							>
-								Volver a iniciar sesión
+								Reenviar correo
 							</button>
+							{resent && <p className='text-xs text-green-600 mt-2'>Correo reenviado</p>}
+							<div className='mt-4'>
+								<button
+									type='button'
+									onClick={() => { setConfirmEmail(false); setIsRegister(false); setResent(false) }}
+									className='text-xs text-navy/60 hover:text-navy transition-colors cursor-pointer'
+								>
+									Volver a iniciar sesión
+								</button>
+							</div>
 						</div>
 					) : (<>
 					<h2 className='text-lg font-semibold text-navy mb-5 text-center'>

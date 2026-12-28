@@ -311,7 +311,21 @@ export const store = {
 
 	getPresupuestoPorAnio() { return cache.presupuestoPorAnio },
 
-	setPresupuestoPorAnio(presupuesto) { cache.presupuestoPorAnio = presupuesto; notify() },
+	async setPresupuestoPorAnio(presupuesto) {
+		cache.presupuestoPorAnio = presupuesto
+		notify()
+
+		await supabase.from('presupuesto').delete().eq('config_id', cache.configId)
+		const rows = []
+		for (const [year, budget] of Object.entries(presupuesto)) {
+			for (const [category, amount] of Object.entries(budget)) {
+				if (Number(amount) > 0) {
+					rows.push({ config_id: cache.configId, year: Number(year), category, amount: Number(amount) })
+				}
+			}
+		}
+		if (rows.length > 0) await supabase.from('presupuesto').insert(rows)
+	},
 
 	getPresupuestoForYear(year) {
 		return cache.presupuestoPorAnio[year] || {}

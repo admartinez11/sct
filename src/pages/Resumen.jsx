@@ -276,7 +276,7 @@ function buildMonthPdf(config, year, monthIdx, row, monthIngresos, monthEgresos)
 		y += 5
 
 		const iHeaders = ['Recibo', 'Fecha', 'Apto', 'Concepto', 'Forma pago', 'Monto']
-		const iColW = [20, 20, 14, 60, 22, 28]
+		const iColW = [22, 22, 16, 48, 28, 28]
 		const rowH = 6.5
 
 		pdf.setFillColor(...navy)
@@ -312,8 +312,7 @@ function buildMonthPdf(config, year, monthIdx, row, monthIngresos, monthEgresos)
 			cx += iColW[1]
 			pdf.text(ing.apartment || '', cx + 2, y + 4.5)
 			cx += iColW[2]
-			const conceptText = (ing.concept || '') + (ing.notes ? ` - ${ing.notes}` : '')
-			pdf.text(conceptText.substring(0, 36), cx + 2, y + 4.5)
+			pdf.text((ing.concept || '').substring(0, 28), cx + 2, y + 4.5)
 			cx += iColW[3]
 			pdf.text(ing.paymentMethod || '', cx + 2, y + 4.5)
 			cx += iColW[4]
@@ -348,8 +347,8 @@ function buildMonthPdf(config, year, monthIdx, row, monthIngresos, monthEgresos)
 		pdf.text('Egresos del mes', marginL, y)
 		y += 5
 
-		const eHeaders = ['Comp.', 'Fecha', 'Categoría / Descripción', 'Proveedor', 'Forma pago', 'Monto']
-		const eColW = [18, 18, 56, 28, 18, 26]
+		const eHeaders = ['Comp.', 'Fecha', 'Categoría', 'Proveedor', 'Forma pago', 'Monto']
+		const eColW = [22, 22, 38, 32, 24, 26]
 		const rowH = 6.5
 
 		pdf.setFillColor(...navy)
@@ -383,10 +382,9 @@ function buildMonthPdf(config, year, monthIdx, row, monthIngresos, monthEgresos)
 			const dateStr = d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` : ''
 			pdf.text(dateStr, cx + 2, y + 4.5)
 			cx += eColW[1]
-			const categoryText = (egr.category || '') + (egr.description ? ` - ${egr.description}` : '')
-			pdf.text(categoryText.substring(0, 34), cx + 2, y + 4.5)
+			pdf.text((egr.category || '').substring(0, 22), cx + 2, y + 4.5)
 			cx += eColW[2]
-			pdf.text((egr.provider || '').substring(0, 16), cx + 2, y + 4.5)
+			pdf.text((egr.provider || '').substring(0, 20), cx + 2, y + 4.5)
 			cx += eColW[3]
 			pdf.text(egr.paymentMethod || '', cx + 2, y + 4.5)
 			cx += eColW[4]
